@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luxury Yacht Listings</title>
+  <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+<h1>Luxury Yacht Listings</h1>
+
+<div class="filters">
+  <input type="number" id="maxPrice" placeholder="Max Price ($M)">
+  
+  <select id="typeFilter" aria-label="Yacht type filter">
+    <option value="">All Types</option>
+    <option value="Explorer">Explorer</option>
+    <option value="Superyacht">Superyacht</option>
+    <option value="Mega Yacht">Mega Yacht</option>
+  </select>
+
+  <select id="hangarFilter" aria-label="Hangar filter">
+    <option value="">Hangar?</option>
+    <option value="true">With Hangar</option>
+    <option value="false">No Hangar</option>
+  </select>
+
+  <!-- <label for="sortBy"></label> -->
+  <select id="sortBy" aria-label="Sort">
+    <option value="">Sort By</option>
+    <option value="priceLow">Price Low → High</option>
+    <option value="priceHigh">Price High → Low</option>
+    <option value="length">Length</option>
+  </select>
+
+  <button onclick="applyFilters()">Apply</button>
+
+</div>
+<div class="yacht-container" id="yachtContainer"></div>
+
+
+
+<script>
+var yachts = [
+  { name: "Planet Nine", type: "Explorer", length_m: 73, price_usd_m: 85, enclosed_hangar: true },
+  { name: "Rocinante", type: "Explorer", length_m: 78, price_usd_m: 90, enclosed_hangar: true },
+  { name: "Azzam", type: "Mega Yacht", length_m: 180, price_usd_m: 600, enclosed_hangar: false },
+  { name: "Ahpo", type: "Superyacht", length_m: 115, price_usd_m: 360, enclosed_hangar: true },
+  { name: "Luna", type: "Explorer", length_m: 115, price_usd_m: 270, enclosed_hangar: true },
+  { name: "Phoenix 2", type: "Superyacht", length_m: 90, price_usd_m: 130, enclosed_hangar: false },
+  { name: "Arctic Crown", type: "Explorer", length_m: 69, price_usd_m: 65, enclosed_hangar: true },
+  { name: "Blue Titan", type: "Fast Yacht", length_m: 60, price_usd_m: 50, enclosed_hangar: false }
+];
+
+function renderYachts(data) {
+  const container = document.getElementById("yachtContainer");
+  container.innerHTML = "";
+
+  data.forEach(yacht => {
+container.innerHTML += `
+  <div class="card">
+    <h3>${yacht.name}</h3>
+    <p>Type: ${yacht.type}</p>
+    <p>Length: ${yacht.length_m} m</p>
+
+    <div class="bottom">
+      <span class="tag">
+        ${yacht.enclosed_hangar ? "Enclosed Hangar✅" : "No Hangar❌"}
+      </span>
+
+      <div class="price">$${yacht.price_usd_m} Million</div>
+    </div>
+  </div>
+`;
+  });
+}
+
+function applyFilters() {
+  let filtered = [...yachts];
+
+  const maxPrice = document.getElementById("maxPrice").value;
+  const type = document.getElementById("typeFilter").value;
+  const hangar = document.getElementById("hangarFilter").value;
+  const sortBy = document.getElementById("sortBy").value;
+
+  if (maxPrice) {
+    filtered = filtered.filter(y => y.price_usd_m <= maxPrice);
+  }
+
+  if (type) {
+    filtered = filtered.filter(y => y.type === type);
+  }
+
+  if (hangar !== "") {
+    filtered = filtered.filter(y => y.enclosed_hangar.toString() === hangar);
+    console.log(hangar);
+  }
+  
+  if (sortBy === "priceLow") {
+    filtered.sort((a,b) => a.price_usd_m - b.price_usd_m);
+  }
+
+  if (sortBy === "priceHigh") {
+    filtered.sort((a,b) => b.price_usd_m - a.price_usd_m);
+  }
+
+  if (sortBy === "length") {
+    // filtered.sort((a,b) => a.length_m - b.length_m);
+    filtered.sort((a,b) => b.length_m - a.length_m);
+  }
+
+  renderYachts(filtered);
+}
+
+renderYachts(yachts);
+</script>
+
+</body>
+</html>
